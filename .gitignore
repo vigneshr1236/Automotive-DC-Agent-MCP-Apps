@@ -1,0 +1,31 @@
+# TeamsFx files
+env/.env.*.user
+env/.env.local
+.localConfigs
+appPackage/build
+
+# dependencies
+node_modules/
+
+# build outputs
+mcp-server/dist/
+ext-apps/dist/
+
+# runtime files
+*.log
+pids.txt
+mcp-tools-response.json
+
+# SDK reference copy (installed as npm package in mcp-server)
+ext-apps/
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# VS Code debug config contains environment-specific M365 Title IDs (populated by atk provision)
+.vscode/launch.json
+
+# misc
+.env
+.deployment
+.DS_Store

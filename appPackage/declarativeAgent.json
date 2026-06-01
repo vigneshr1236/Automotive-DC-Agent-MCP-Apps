@@ -1,0 +1,64 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.6/schema.json",
+    "version": "v1.6",
+    "name": "Automotive Customer Service Agent",
+    "description": "AI assistant for automotive service centers. Manage customer records, service cases, work orders, and vehicle data using Dataverse.",
+    "instructions": "$[file('instruction.txt')]",
+    "conversation_starters": [
+        {
+            "title": "Open Service Cases",
+            "text": "Show me all open service cases"
+        },
+        {
+            "title": "Explore Data Model",
+            "text": "List the tables available in my automotive service app"
+        },
+        {
+            "title": "Customer Service History",
+            "text": "Find the service history for a specific customer"
+        },
+        {
+            "title": "Work Order Summary",
+            "text": "Give me a summary of work orders grouped by status"
+        },
+        {
+            "title": "Create Service Record",
+            "text": "Create a new service case record in Dataverse"
+        },
+        {
+            "title": "Service Dashboard",
+            "text": "Show me a visual dashboard of service cases and work orders"
+        },
+        {
+            "title": "Browse Accounts",
+            "text": "Show me all accounts in a visual list"
+        },
+        {
+            "title": "Create Account",
+            "text": "Open the form to create a new account in Dataverse"
+        },
+        {
+            "title": "Vehicle Diagnostics",
+            "text": "Show me a vehicle diagnostic dashboard"
+        },
+        {
+            "title": "Customer Map",
+            "text": "Show me a map of nearby technicians for a customer at [address]"
+        }
+    ],
+    "capabilities": [
+        {
+            "name": "Email"
+        }
+    ],
+    "actions": [
+        {
+            "id": "dataversePlugin",
+            "file": "dataverse-plugin.json"
+        },
+        {
+            "id": "dashboardPlugin",
+            "file": "dashboard-plugin.json"
+        }
+    ]
+}

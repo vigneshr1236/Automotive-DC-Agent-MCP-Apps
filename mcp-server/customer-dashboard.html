@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Customer Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet"/>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(-45deg, #e0e7ff, #ede9fe, #dbeafe, #d1fae5);
+      background-size: 400% 400%;
+      animation: bg-shift 18s ease infinite;
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: 32px 20px 48px;
+    }
+    @keyframes bg-shift {
+      0%   { background-position: 0%   50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0%   50%; }
+    }
+
+    .grad-blue   { background:linear-gradient(135deg,#3b82f6,#6366f1); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .grad-purple { background:linear-gradient(135deg,#8b5cf6,#ec4899); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .grad-green  { background:linear-gradient(135deg,#10b981,#34d399); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .grad-orange { background:linear-gradient(135deg,#f59e0b,#f97316); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+    .bubble { border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .bbl-blue   { background:linear-gradient(135deg,#dbeafe,#bfdbfe); }
+    .bbl-purple { background:linear-gradient(135deg,#ede9fe,#ddd6fe); }
+    .bbl-green  { background:linear-gradient(135deg,#d1fae5,#a7f3d0); }
+    .bbl-orange { background:linear-gradient(135deg,#fef3c7,#fde68a); }
+
+    .sec-icon { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .sec-blue   { background:linear-gradient(135deg,#3b82f6,#6366f1); box-shadow:0 4px 12px rgba(59,130,246,.35); }
+    .sec-green  { background:linear-gradient(135deg,#10b981,#059669); box-shadow:0 4px 12px rgba(16,185,129,.35); }
+    .sec-purple { background:linear-gradient(135deg,#8b5cf6,#ec4899); box-shadow:0 4px 12px rgba(139,92,246,.35); }
+    .sec-dark   { background:linear-gradient(135deg,#334155,#1e293b); box-shadow:0 4px 12px rgba(30,41,59,.35); }
+
+    .badge-active { display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg,#d1fae5,#a7f3d0); color:#059669; font-size:12px; font-weight:700; padding:4px 12px; border-radius:20px; border:1px solid rgba(16,185,129,.2); box-shadow:0 2px 8px rgba(16,185,129,.15); }
+    .badge-active .glow-dot { width:7px; height:7px; border-radius:50%; background:#10b981; animation:glow 2s ease-in-out infinite; }
+    @keyframes glow { 0%,100%{box-shadow:0 0 5px #10b981} 50%{box-shadow:0 0 14px #10b981,0 0 28px rgba(16,185,129,.4)} }
+
+    @keyframes tile-pop {
+      0%   { opacity:0; transform:translateX(-36px) translateY(8px) scale(.90); }
+      65%  { transform:translateX(5px) translateY(-2px) scale(1.02); }
+      100% { opacity:1; transform:translateX(0) translateY(0) scale(1); }
+    }
+    .tile-row { display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,.12); position:relative; z-index:1; }
+    .tile-row:last-child { border-bottom:none; }
+
+    .car-frame {
+      border-radius:16px; overflow:hidden; position:relative;
+      background:linear-gradient(135deg,#bfdbfe,#93c5fd,#60a5fa);
+      box-shadow:0 10px 36px rgba(59,130,246,.22),0 3px 10px rgba(0,0,0,.08);
+    }
+    .car-frame img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s; }
+    .car-frame:hover img { transform:scale(1.04); }
+    .car-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(15,23,42,.45) 0%,transparent 55%); }
+
+    .main-card {
+      border-radius: 20px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: visible;
+      box-shadow:
+        0 2px 6px rgba(99,102,241,.08),
+        0 8px 24px rgba(99,102,241,.12),
+        0 20px 44px rgba(99,102,241,.09);
+    }
+
+    .section-divider { height:1px; background:linear-gradient(to right,transparent,#e2e8f0 20%,#e2e8f0 80%,transparent); }
+
+    .det-row { display:flex; align-items:center; gap:10px; padding:4px 0; }
+    .det-lbl { color:#94a3b8; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.4px; }
+    .det-val { color:#1e293b; font-size:12px; font-weight:700; margin-top:1px; }
+
+    /* ── USER TILE ── */
+    .tile-3d-wrap {
+      position: absolute;
+      left: -16px;
+      top: -48px;
+      z-index: 20;
+      width: 260px;
+      transform: perspective(900px) rotateX(2deg) rotateY(-3deg);
+      transform-origin: left top;
+      animation: tile-pop .7s cubic-bezier(.34,1.56,.64,1) both .3s;
+    }
+    .tile-3d-face {
+      position: relative;
+      z-index: 1;
+      width: 260px;
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 22px 18px;
+      background: linear-gradient(160deg, rgba(127,29,29,.88) 0%, rgba(153,27,27,.82) 30%, rgba(185,28,28,.78) 65%, rgba(153,27,27,.85) 100%), url('https://placehold.co/600x400/1e293b/ffffff?text=Customer+Profile') center/cover no-repeat;
+      box-shadow: 0 8px 28px rgba(185,28,28,.45);
+    }
+
+    /* ── ENTITLEMENT CARD ── */
+    .ent-card {
+      background:#ffffff;
+      border:1px solid #e2e8f0;
+      border-radius:14px;
+      padding:32px 12px 12px;
+      display:flex; flex-direction:column; gap:7px;
+      position:relative; overflow:visible;
+      transition:transform .2s, box-shadow .2s;
+    }
+    .ent-card:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,.09); }
+    .ent-icon-circle {
+      position:absolute; top:-20px; right:12px;
+      width:42px; height:42px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      border:3px solid #fff;
+      box-shadow:0 4px 14px rgba(0,0,0,.15);
+      z-index:2;
+    }
+    .ent-title { font-size:11px; font-weight:700; color:#1e293b; line-height:1.3; }
+    .ent-val   { font-size:10px; color:#94a3b8; }
+    .ent-val strong { font-size:11px; font-weight:700; color:#1e293b; }
+
+    .ent-badge { display:inline-flex; align-items:center; gap:4px; background:#d1fae5; color:#059669; font-size:9px; font-weight:800; padding:2px 7px; border-radius:20px; width:fit-content; }
+    .ent-badge-dot { width:5px; height:5px; border-radius:50%; background:#10b981; }
+
+    .prog-track { height:4px; border-radius:4px; background:#e2e8f0; }
+    .prog-fill  { height:100%; border-radius:4px; }
+    .prog-pct   { font-size:9px; color:#94a3b8; text-align:right; margin-top:2px; }
+
+    /* ── HUD metric card ── */
+    .hud-card {
+      display:flex; align-items:center; gap:14px;
+      background:rgba(255,255,255,.75);
+      border:1px solid rgba(255,255,255,.9);
+      border-radius:14px;
+      padding:14px 16px;
+    }
+    .hud-icon { width:44px; height:44px; border-radius:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:#f8fafc; border:1px solid #e2e8f0; }
+    .hud-label { font-size:10px; color:#94a3b8; font-weight:500; margin-bottom:2px; }
+    .hud-value { font-family:'Plus Jakarta Sans',sans-serif; font-size:20px; font-weight:900; line-height:1; }
+    .hud-sub   { font-size:10px; color:#94a3b8; margin-top:3px; }
+
+    /* ── verified badge ── */
+    .verified-badge { width:18px; height:18px; border-radius:50%; background:linear-gradient(135deg,#3b82f6,#06b6d4); display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(59,130,246,.5); flex-shrink:0; }
+
+    /* ── gold member ── */
+    .gold-badge { display:inline-flex; align-items:center; gap:5px; background:linear-gradient(135deg,#fef3c7,#fde68a); border:1px solid rgba(251,191,36,.6); border-radius:20px; padding:4px 10px; box-shadow:0 2px 8px rgba(245,158,11,.25); }
+    .gold-badge span { font-size:10px; font-weight:800; color:#92400e; letter-spacing:.5px; }
+
+    ::-webkit-scrollbar { width:4px; }
+    ::-webkit-scrollbar-thumb { background:#c7d2fe; border-radius:10px; }
+  </style>
+</head>
+
+<body>
+<div style="width:100%;max-width:1060px;">
+
+  <!-- PAGE HEADER -->
+  <div data-aos="fade-down" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:28px;">
+    <div>
+      <h1 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:900;color:#0f172a;">Customer Dashboard</h1>
+      <p style="font-size:13px;color:#64748b;margin-top:3px;">Entitlements · SLA · Warranty Overview</p>
+    </div>
+    <!-- CONNECTED badge -->
+    <div style="display:inline-flex;align-items:center;gap:8px;background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:50px;padding:8px 18px;">
+      <span style="font-size:12px;font-weight:800;color:#15803d;letter-spacing:.8px;">CONNECTED</span>
+      <span style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px rgba(34,197,94,.8);flex-shrink:0;display:inline-block;"></span>
+    </div>
+  </div>
+
+  <!-- LAYOUT WRAPPER -->
+  <div style="position:relative;padding-top:32px;" data-aos="fade-up" data-aos-delay="100">
+    <div class="main-card" style="min-height:480px;">
+
+      <!-- ══════════════ USER TILE ══════════════ -->
+      <div class="tile-3d-wrap">
+      <div class="tile-3d-face">
+
+        <!-- Avatar hero -->
+        <div style="position:relative;z-index:1;margin-bottom:18px;">
+          <div style="display:flex;align-items:center;gap:13px;margin-bottom:11px;">
+            <!-- photo -->
+            <div style="position:relative;flex-shrink:0;">
+              <div style="width:66px;height:66px;border-radius:50%;border:3px solid rgba(255,255,255,.70);overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.28),0 0 0 5px rgba(255,255,255,.14);">
+                <img src="https://placehold.co/600x400/1e293b/ffffff?text=Customer+Profile" alt="Sonny Hayes" style="width:100%;height:100%;object-fit:cover;display:block;"/>
+              </div>
+            </div>
+            <!-- name + badges -->
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+                <p style="color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:900;text-shadow:0 1px 6px rgba(0,0,0,.2);line-height:1;">Sonny Hayes</p>
+                <div class="verified-badge">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+              </div>
+              <div class="gold-badge">
+                <span style="font-size:12px;line-height:1;">👑</span>
+                <span>GOLD MEMBER</span>
+              </div>
+            </div>
+          </div>
+          <!-- role pill -->
+          <div style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:6px 12px;backdrop-filter:blur(4px);">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v3"/><rect x="9" y="11" width="14" height="10" rx="2"/><circle cx="12" cy="21" r="1"/><circle cx="20" cy="21" r="1"/></svg>
+            <span style="color:rgba(255,255,255,.85);font-size:11px;font-weight:600;">Vehicle Owner</span>
+          </div>
+        </div>
+
+        <!-- Info rows -->
+        <div class="tile-row">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.88)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <div style="flex:1;"><p style="color:rgba(255,255,255,.55);font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;">Account ID</p><p style="color:#fff;font-size:11px;font-weight:600;">ACC-2026-78341</p></div>
+        </div>
+        <div class="tile-row">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.88)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <div style="flex:1;"><p style="color:rgba(255,255,255,.55);font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;">Email</p><p style="color:#fff;font-size:11px;font-weight:600;">Sonny.Hayes@email.com</p></div>
+        </div>
+        <div class="tile-row">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.88)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <div style="flex:1;"><p style="color:rgba(255,255,255,.55);font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;">Phone</p><p style="color:#fff;font-size:11px;font-weight:600;">+1-555-0173</p></div>
+        </div>
+        <div class="tile-row">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.88)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <div style="flex:1;display:flex;align-items:center;justify-content:space-between;">
+            <div><p style="color:rgba(255,255,255,.55);font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;">Plan</p><p style="color:#fff;font-size:11px;font-weight:600;">Premium</p></div>
+            <span style="background:rgba(255,215,0,.22);border:1px solid rgba(255,215,0,.45);color:#FFD700;font-size:9px;font-weight:800;padding:2px 8px;border-radius:8px;letter-spacing:.4px;">PREMIUM</span>
+          </div>
+        </div>
+
+        <!-- View Profile -->
+        <div style="margin-top:auto;padding-top:18px;position:relative;z-index:1;">
+          <button style="width:100%;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.4);color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:10px 0;border-radius:12px;cursor:pointer;backdrop-filter:blur(6px);transition:all .2s;"
+                  onmouseover="this.style.background='rgba(255,255,255,.28)';this.style.borderColor='rgba(255,255,255,.6)';"
+                  onmouseout="this.style.background='rgba(255,255,255,.18)';this.style.borderColor='rgba(255,255,255,.4)';">
+            View Profile
+          </button>
+        </div>
+      </div>
+      </div>
+      <!-- ══ END USER TILE ══ -->
+
+      <!-- ══════════════ TOP ROW: spacer + Car Details ══════════════ -->
+      <div style="display:flex;flex:1;align-items:stretch;">
+        <div style="width:260px;flex-shrink:0;border-right:1px solid #f1f5f9;"></div>
+        <div style="flex:1;padding:24px 24px 20px;display:flex;flex-direction:column;gap:14px;overflow:hidden;position:relative;">
+          <!-- Ferrari PNG — full-panel background, behind everything -->
+          <img src="https://placehold.co/400x300?text=Vehicle" alt="" style="position:absolute;right:-10px;bottom:-10px;height:90%;object-fit:contain;pointer-events:none;opacity:.92;z-index:0;"/>
+
+          <!-- header — z-index above image -->
+          <div style="position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="sec-icon sec-dark">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v3"/><rect x="9" y="11" width="14" height="10" rx="2"/><circle cx="12" cy="21" r="1"/><circle cx="20" cy="21" r="1"/></svg>
+              </div>
+              <div>
+                <p style="font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:900;color:#0f172a;">Car Details</p>
+                <p style="font-size:11px;color:#94a3b8;font-weight:500;">Registered Vehicle</p>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="background:linear-gradient(135deg,#dc2626,#ef4444);color:white;font-size:11px;font-weight:700;padding:3px 12px;border-radius:20px;box-shadow:0 3px 10px rgba(220,38,38,.3);">3.9 L V8</span>
+              <span style="font-size:11px;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;padding:3px 10px;border-radius:8px;font-weight:600;">F8 TRT</span>
+            </div>
+          </div>
+
+          <!-- car name — z-index above image -->
+          <h2 style="position:relative;z-index:1;font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:900;color:#0f172a;margin-top:-4px;">Ferrari F8 Tributo <span style="font-size:13px;font-weight:600;color:#64748b;margin-left:4px;">Rosso Corsa</span></h2>
+
+          <!-- specs — z-index above image, VIN first -->
+          <div style="position:relative;z-index:1;display:flex;flex-direction:column;gap:6px;flex:1;">
+            <div class="det-row"><div class="bubble bbl-purple" style="width:30px;height:30px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M4 6h16l-1 14H5L4 6z"/></svg></div><div style="display:flex;align-items:center;gap:8px;"><div><div class="det-lbl">VIN Number</div><div class="det-val" id="vin-val">ZFF92LLA0L0261234</div></div><button id="vin-copy" onclick="navigator.clipboard.writeText('ZFF92LLA0L0261234');this.innerHTML='<svg width=\'12\' height=\'12\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#10b981\' stroke-width=\'2.5\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><polyline points=\'20 6 9 17 4 12\'/></svg>';setTimeout(()=>{this.innerHTML='<svg width=\'12\' height=\'12\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#8b5cf6\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><rect x=\'9\' y=\'9\' width=\'13\' height=\'13\' rx=\'2\'/><path d=\'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\'/></svg>'},1500);" style="background:none;border:none;cursor:pointer;padding:3px;display:flex;align-items:center;opacity:.7;transition:opacity .2s;" title="Copy VIN"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div></div></div>
+            <div class="det-row"><div class="bubble bbl-blue" style="width:30px;height:30px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><div class="det-lbl">Year</div><div class="det-val">2025</div></div></div>
+            <div class="det-row"><div class="bubble bbl-orange" style="width:30px;height:30px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><div><div class="det-lbl">Fuel Type</div><div class="det-val">Petrol</div></div></div>
+            <div class="det-row"><div class="bubble bbl-green" style="width:30px;height:30px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div><div><div class="det-lbl">Mileage</div><div class="det-val">6,700 km</div></div></div>
+            <div class="det-row"><div class="bubble bbl-blue" style="width:30px;height:30px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div><div><div class="det-lbl">Last Service</div><div class="det-val">Mar 02, 2026 · Next: Sep 2026</div></div></div>
+          </div>
+        </div>
+      </div>
+      <!-- ══ END TOP ROW ══ -->
+
+      <div class="section-divider"></div>
+
+      <!-- ══════════════ FULL-WIDTH: SLA & ENTITLEMENTS ══════════════ -->
+      <div style="padding:18px 24px 0;">
+
+        <!-- section header -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#ede9fe,#ddd6fe);display:flex;align-items:center;justify-content:center;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <p style="font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:900;color:#0f172a;">SLA &amp; Entitlements</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#64748b;font-weight:500;">
+            All statuses are updated real-time
+            <span style="width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;box-shadow:0 0 6px rgba(16,185,129,.7);flex-shrink:0;"></span>
+          </div>
+        </div>
+
+        <!-- 6 entitlement cards -->
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px;padding-top:24px;">
+
+          <!-- 1. Warranty -->
+          <div class="ent-card">
+            <div class="ent-icon-circle" style="background:linear-gradient(135deg,#3b82f6,#6366f1);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <p class="ent-title">Warranty Coverage</p>
+            <span class="ent-badge"><span class="ent-badge-dot"></span>ACTIVE</span>
+            <p class="ent-val">Valid till<br/><strong>12 July 2026</strong></p>
+            <div><div class="prog-track"><div class="prog-fill" style="width:80%;background:linear-gradient(90deg,#3b82f6,#6366f1);"></div></div><p class="prog-pct">80%</p></div>
+          </div>
+
+          <!-- 2. Free Services -->
+          <div class="ent-card">
+            <div class="ent-icon-circle" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </div>
+            <p class="ent-title">Free Services Remaining</p>
+            <span class="ent-badge"><span class="ent-badge-dot"></span>ACTIVE</span>
+            <p class="ent-val"><strong>2 of 4</strong> Services<br/>remaining</p>
+            <div><div class="prog-track"><div class="prog-fill" style="width:50%;background:linear-gradient(90deg,#8b5cf6,#ec4899);"></div></div><p class="prog-pct">50%</p></div>
+          </div>
+
+          <!-- 3. Roadside -->
+          <div class="ent-card">
+            <div class="ent-icon-circle" style="background:linear-gradient(135deg,#f59e0b,#f97316);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <p class="ent-title">Roadside Assistance</p>
+            <span class="ent-badge"><span class="ent-badge-dot"></span>ACTIVE</span>
+            <p class="ent-val">Valid till<br/><strong>12 July 2026</strong></p>
+            <div><div class="prog-track"><div class="prog-fill" style="width:80%;background:linear-gradient(90deg,#f59e0b,#f97316);"></div></div><p class="prog-pct">80%</p></div>
+          </div>
+
+          <!-- 4. Insurance -->
+          <div class="ent-card">
+            <div class="ent-icon-circle" style="background:linear-gradient(135deg,#10b981,#059669);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            </div>
+            <p class="ent-title">Insurance Benefits</p>
+            <span class="ent-badge"><span class="ent-badge-dot"></span>ACTIVE</span>
+            <p class="ent-val">Comprehensive<br/><strong>12 July 2026</strong></p>
+            <div><div class="prog-track"><div class="prog-fill" style="width:75%;background:linear-gradient(90deg,#10b981,#34d399);"></div></div><p class="prog-pct">75%</p></div>
+          </div>
+
+          <!-- 5. Priority SLA -->
+          <div class="ent-card">
+            <div class="ent-icon-circle" style="background:linear-gradient(135deg,#ec4899,#f43f5e);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+            </div>
+            <p class="ent-title">Priority Support SLA</p>
+            <span class="ent-badge"><span class="ent-badge-dot"></span>ACTIVE</span>
+            <p class="ent-val">Response within<br/><strong>15 Minutes</strong></p>
+            <div><div class="prog-track"><div class="prog-fill" style="width:90%;background:linear-gradient(90deg,#ec4899,#f43f5e);"></div></div><p class="prog-pct">15m</p></div>
+          </div>
+
+          <!-- 6. Connected Car -->
+          <div class="ent-card">
+            <div class="ent-icon-circle" style="background:linear-gradient(135deg,#06b6d4,#3b82f6);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v3"/><rect x="9" y="11" width="14" height="10" rx="2"/><circle cx="12" cy="21" r="1"/><circle cx="20" cy="21" r="1"/></svg>
+            </div>
+            <p class="ent-title">Connected Car Subscription</p>
+            <span class="ent-badge"><span class="ent-badge-dot"></span>ACTIVE</span>
+            <p class="ent-val">Valid till<br/><strong>12 July 2026</strong></p>
+            <div><div class="prog-track"><div class="prog-fill" style="width:90%;background:linear-gradient(90deg,#06b6d4,#3b82f6);"></div></div><p class="prog-pct">90%</p></div>
+          </div>
+
+        </div>
+
+        <!-- Summary metrics -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:14px 18px;margin-bottom:12px;">
+
+          <div class="hud-card" style="background:transparent;border:none;padding:0;">
+            <div class="hud-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div>
+              <p class="hud-label">SLA Response Time</p>
+              <p class="hud-value grad-blue">15 mins</p>
+              <p class="hud-sub">Guaranteed response time</p>
+            </div>
+          </div>
+
+          <div class="hud-card" style="background:transparent;border-left:1px solid #e2e8f0;border-right:1px solid #e2e8f0;border-top:none;border-bottom:none;padding:0 18px;border-radius:0;">
+            <div class="hud-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div>
+              <p class="hud-label">Next Service Due</p>
+              <p class="hud-value grad-blue">12 July 2026</p>
+              <p class="hud-sub">4,500 KM / 150 Days Left</p>
+            </div>
+          </div>
+
+          <div class="hud-card" style="background:transparent;border:none;padding:0;">
+            <div style="position:relative;width:52px;height:52px;flex-shrink:0;">
+              <svg width="52" height="52" viewBox="0 0 52 52">
+                <defs><linearGradient id="cg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs>
+                <circle cx="26" cy="26" r="20" fill="none" stroke="#e2e8f0" stroke-width="5"/>
+                <circle cx="26" cy="26" r="20" fill="none" stroke="url(#cg)" stroke-width="5" stroke-dasharray="85.4 125.7" stroke-linecap="round" transform="rotate(-90 26 26)"/>
+              </svg>
+              <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#1e293b;">68%</span>
+            </div>
+            <div>
+              <p class="hud-label">Coverage Utilization</p>
+              <p class="hud-value grad-green">Good Usage</p>
+              <p class="hud-sub">Coverage well utilised</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Action buttons -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px;">
+          <button style="display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 0;border-radius:12px;border:1.5px solid #e2e8f0;background:#fff;color:#1e293b;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;" onmouseover="this.style.borderColor='#6366f1';this.style.color='#6366f1';" onmouseout="this.style.borderColor='#e2e8f0';this.style.color='#1e293b';">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            View Details
+          </button>
+          <button style="display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 0;border-radius:12px;border:none;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(220,38,38,.4);transition:all .2s;" onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 6px 20px rgba(220,38,38,.55)';" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 14px rgba(220,38,38,.4)';">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Book Service
+          </button>
+          <button style="display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 0;border-radius:12px;border:1.5px solid #e2e8f0;background:#fff;color:#1e293b;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;" onmouseover="this.style.borderColor='#6366f1';this.style.color='#6366f1';" onmouseout="this.style.borderColor='#e2e8f0';this.style.color='#1e293b';">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Renew Plan
+          </button>
+        </div>
+
+        <!-- Footer note -->
+        <div style="display:flex;align-items:center;justify-content:center;padding:10px 0 16px;border-top:1px solid #f1f5f9;">
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#64748b;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            All entitlements are active and up to date.
+          </div>
+        </div>
+
+      </div>
+      <!-- ══ END SLA & ENTITLEMENTS ══ -->
+
+    </div><!-- /.main-card -->
+
+    <p style="text-align:center;font-size:11px;color:#94a3b8;margin-top:16px;" id="footer"></p>
+  </div>
+
+</div>
+
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script>
+  AOS.init({ duration:600, easing:'ease-out-cubic', once:true, offset:10 });
+  document.getElementById('footer').textContent = 'Last updated: ' + new Date().toLocaleString();
+</script>
+
+<script type="module">
+import { App } from "@modelcontextprotocol/ext-apps";
+const app = new App({ name: "Customer Dashboard", version: "1.0.0" }, {}, { autoResize: true });
+app.onhostcontextchanged = function(ctx) {
+  if (ctx.displayMode) document.body.classList.toggle('mode-fullscreen', ctx.displayMode === 'fullscreen');
+};
+app.connect()
+  .then(async function() {
+    const ctx = app.getHostContext();
+    if (ctx?.availableDisplayModes?.includes('fullscreen') && ctx.displayMode !== 'fullscreen') {
+      await app.requestDisplayMode({ mode: 'fullscreen' }).catch(() => {});
+    }
+    if (app.getHostContext()?.displayMode === 'fullscreen') document.body.classList.add('mode-fullscreen');
+  })
+  .catch(function(e) { console.error("[CustomerDashboard] connect failed:", e); });
+</script>
+</body>
+</html>

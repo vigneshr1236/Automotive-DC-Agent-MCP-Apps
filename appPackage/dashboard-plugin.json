@@ -1,0 +1,379 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.4/schema.json",
+  "schema_version": "v2.4",
+  "name_for_human": "Service Dashboard",
+  "description_for_human": "Renders rich interactive widgets for automotive customer service: service dashboard, accounts list, and account creation form.",
+  "namespace": "servicedashboard",
+  "functions": [
+    {
+      "name": "render_service_dashboard",
+      "description": "Renders an interactive automotive customer service dashboard. Pass data from Dataverse queries: service cases, work order status summary, and recent activity.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "properties": {},
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "https://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.6",
+            "body": [{ "type": "TextBlock", "text": "${if(title, title, description)}", "wrap": true }]
+          }
+        }
+      }
+    },
+    {
+      "name": "render_accounts_list",
+      "description": "Renders a searchable list of Dataverse account records in a rich table widget.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "properties": {},
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "https://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.6",
+            "body": [{ "type": "TextBlock", "text": "${if(title, title, description)}", "wrap": true }]
+          }
+        }
+      }
+    },
+    {
+      "name": "render_create_account_form",
+      "description": "Renders a form widget for creating a new account in Dataverse.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "properties": {},
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "https://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.6",
+            "body": [{ "type": "TextBlock", "text": "${if(title, title, description)}", "wrap": true }]
+          }
+        }
+      }
+    },
+    {
+      "name": "render_vehicle_diagnostic_dashboard",
+      "description": "Renders a rich interactive vehicle diagnostics dashboard showing active fault codes, health score, live sensor readings, error code cards, and maintenance schedule.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "properties": {},
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "https://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.6",
+            "body": [{ "type": "TextBlock", "text": "${if(title, title, description)}", "wrap": true }]
+          }
+        }
+      }
+    },
+    {
+      "name": "render_customer_map",
+      "description": "Renders an interactive map with customer location, nearby technicians, and parts depots.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "properties": {},
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "https://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.6",
+            "body": [{ "type": "TextBlock", "text": "${if(title, title, description)}", "wrap": true }]
+          }
+        }
+      }
+    },
+    {
+      "name": "render_customer_dashboard",
+      "description": "Renders a rich interactive customer dashboard showing customer profile, vehicle details, SLA metrics, entitlements, and warranty status.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "properties": {},
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "https://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.6",
+            "body": [{ "type": "TextBlock", "text": "${if(title, title, description)}", "wrap": true }]
+          }
+        }
+      }
+    }
+  ],
+  "runtimes": [
+    {
+      "type": "RemoteMCPServer",
+      "auth": {
+        "type": "None"
+      },
+      "spec": {
+        "url": "${{DASHBOARD_MCP_SERVER_URL}}",
+        "mcp_tool_description": {
+          "tools": [
+            {
+              "name": "render_service_dashboard",
+              "title": "Service Dashboard",
+              "description": "Renders an interactive automotive customer service dashboard. Pass data from Dataverse queries: service cases, work order status summary, and recent activity. The agent should query Dataverse first using read_query, then pass the results here for rich visual rendering.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "dashboardTitle": {
+                    "type": "string",
+                    "default": "Automotive Service Dashboard",
+                    "description": "Optional dashboard title"
+                  },
+                  "serviceCases": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "string" },
+                        "title": { "type": "string" },
+                        "status": { "type": "string" },
+                        "priority": { "type": "string" },
+                        "customer": { "type": "string" },
+                        "vehicle": { "type": "string" },
+                        "createdOn": { "type": "string" }
+                      },
+                      "additionalProperties": false
+                    },
+                    "description": "Array of service cases with id, title, status, priority, customer, vehicle, createdOn"
+                  },
+                  "workOrderSummary": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "status": { "type": "string" },
+                        "count": { "type": "number" }
+                      },
+                      "required": ["status", "count"],
+                      "additionalProperties": false
+                    },
+                    "description": "Work order counts grouped by status: [{status, count}]"
+                  },
+                  "recentActivity": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "string" },
+                        "description": { "type": "string" },
+                        "date": { "type": "string" },
+                        "type": { "type": "string" }
+                      },
+                      "required": ["description"],
+                      "additionalProperties": false
+                    },
+                    "description": "Recent activity items with description, date, and type"
+                  }
+                },
+                "additionalProperties": false,
+                "$schema": "http://json-schema.org/draft-07/schema#"
+              },
+              "execution": { "taskSupport": "forbidden" },
+              "_meta": { "ui": { "resourceUri": "ui://automotive-dashboard/mcp-app.html" } }
+            },
+            {
+              "name": "render_accounts_list",
+              "title": "Accounts List",
+              "description": "Renders an interactive list of Dataverse account records. The agent should first query the account table using read_query, then pass the results here for rich visual display with search and filtering.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "accounts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "string" },
+                        "name": { "type": "string" },
+                        "phone": { "type": "string" },
+                        "email": { "type": "string" },
+                        "website": { "type": "string" },
+                        "city": { "type": "string" },
+                        "state": { "type": "string" },
+                        "country": { "type": "string" },
+                        "status": { "type": "string" },
+                        "createdOn": { "type": "string" }
+                      },
+                      "additionalProperties": false
+                    },
+                    "description": "Array of account records from Dataverse"
+                  },
+                  "totalCount": {
+                    "type": "number",
+                    "description": "Total number of accounts in Dataverse"
+                  }
+                },
+                "additionalProperties": false,
+                "$schema": "http://json-schema.org/draft-07/schema#"
+              },
+              "execution": { "taskSupport": "forbidden" },
+              "_meta": { "ui": { "resourceUri": "ui://automotive-dashboard/accounts-list.html" } }
+            },
+            {
+              "name": "render_create_account_form",
+              "title": "Create Account",
+              "description": "Renders an interactive form for creating a new account in Dataverse. The user fills in the form and submits — the form sends the data back to this agent, which then calls create_record to save it to Dataverse.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "prefillName": {
+                    "type": "string",
+                    "description": "Optional pre-filled account name"
+                  }
+                },
+                "additionalProperties": false,
+                "$schema": "http://json-schema.org/draft-07/schema#"
+              },
+              "execution": { "taskSupport": "forbidden" },
+              "_meta": { "ui": { "resourceUri": "ui://automotive-dashboard/create-account.html" } }
+            },
+            {
+              "name": "render_vehicle_diagnostic_dashboard",
+              "title": "Vehicle Diagnostic Dashboard",
+              "description": "Renders a rich interactive vehicle diagnostics dashboard showing active fault codes, health score, live sensor readings (engine temp, battery, oil pressure, fuel), error code cards, and maintenance schedule. Call this when the user asks to see a vehicle diagnostic dashboard.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "vehicleId": {
+                    "type": "string",
+                    "default": "VH-2024-0042",
+                    "description": "Vehicle identifier or VIN"
+                  },
+                  "vehicleName": {
+                    "type": "string",
+                    "default": "Ferrari F8 Tributo",
+                    "description": "Display name of the vehicle"
+                  }
+                },
+                "additionalProperties": false,
+                "$schema": "http://json-schema.org/draft-07/schema#"
+              },
+              "execution": { "taskSupport": "forbidden" },
+              "_meta": { "ui": { "resourceUri": "ui://automotive-dashboard/vehicle-dashboard.html" } }
+            },
+            {
+              "name": "render_customer_map",
+              "title": "Customer Agents Map",
+              "description": "Renders an interactive map showing customer location, closest 3 available field technicians, and nearest parts/tools depots with routing. Agent queries Dataverse for technician and inventory data first.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "customerName": { "type": "string" },
+                  "customerAddress": { "type": "string" },
+                  "mapData": {
+                    "type": "object",
+                    "properties": {
+                      "customer": { "type": "object", "properties": { "id": {"type":"string"}, "name": {"type":"string"}, "location": {"type":"object","properties":{"latitude":{"type":"number"},"longitude":{"type":"number"},"address":{"type":"string"}}} } },
+                      "nearbyAgents": { "type": "array", "items": { "type": "object", "properties": { "agentId":{"type":"string"},"name":{"type":"string"},"phone":{"type":"string"},"status":{"type":"string"},"distanceKm":{"type":"number"},"etaMinutes":{"type":"number"},"vehicle":{"type":"string"},"rating":{"type":"number"},"photo":{"type":"string"},"specialization":{"type":"string"},"jobsToday":{"type":"number"},"location":{"type":"object","properties":{"latitude":{"type":"number"},"longitude":{"type":"number"}}} } } },
+                      "inventory": { "type": "array", "items": { "type": "object", "properties": { "id":{"type":"string"},"name":{"type":"string"},"category":{"type":"string"},"sku":{"type":"string"},"quantity":{"type":"number"},"available":{"type":"boolean"},"warehouse":{"type":"string"},"warehouseDist":{"type":"string"},"note":{"type":"string"},"location":{"type":"object","properties":{"latitude":{"type":"number"},"longitude":{"type":"number"}}} } } }
+                    },
+                    "additionalProperties": false
+                  },
+                  "dispatchResult": {
+                    "type": "object",
+                    "description": "Result of a service appointment creation triggered by the Dispatch button. Pass this after calling create_record.",
+                    "properties": {
+                      "success": { "type": "boolean" },
+                      "appointmentId": { "type": "string", "description": "GUID of the created appointment record" },
+                      "message": { "type": "string", "description": "Optional success message" },
+                      "error": { "type": "string", "description": "Error details if success is false" }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false,
+                "$schema": "http://json-schema.org/draft-07/schema#"
+              },
+              "execution": { "taskSupport": "forbidden" },
+              "_meta": { "ui": { "resourceUri": "ui://automotive-dashboard/customer-map.html" } }
+            },
+            {
+              "name": "render_customer_dashboard",
+              "title": "Customer Dashboard",
+              "description": "Renders a rich interactive customer dashboard showing customer profile, vehicle details, SLA metrics, entitlements, and warranty status. The agent queries Dataverse contact, vehicle, and entitlements tables first, then passes structured results here. Displays mock data for any fields not provided.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "contact": {
+                    "type": "object",
+                    "description": "Customer contact details from Dataverse contact table",
+                    "properties": {
+                      "fullName": { "type": "string" },
+                      "accountName": { "type": "string" },
+                      "email": { "type": "string" },
+                      "phone": { "type": "string" },
+                      "plan": { "type": "string" },
+                      "membershipLevel": { "type": "string" }
+                    },
+                    "additionalProperties": false
+                  },
+                  "vehicle": {
+                    "type": "object",
+                    "description": "Vehicle details from Dataverse vehicle table",
+                    "properties": {
+                      "make": { "type": "string" },
+                      "model": { "type": "string" },
+                      "year": { "type": "number" },
+                      "vin": { "type": "string" },
+                      "color": { "type": "string" },
+                      "fuelType": { "type": "string" },
+                      "engineSpec": { "type": "string" },
+                      "mileage": { "type": "string" },
+                      "lastService": { "type": "string" },
+                      "nextService": { "type": "string" }
+                    },
+                    "additionalProperties": false
+                  },
+                  "entitlements": {
+                    "type": "array",
+                    "description": "Entitlements/warranties from Dataverse entitlements table",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": { "type": "string" },
+                        "status": { "type": "string" },
+                        "description": { "type": "string" },
+                        "validTill": { "type": "string" },
+                        "progressPct": { "type": "number" },
+                        "progressLabel": { "type": "string" }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "metrics": {
+                    "type": "object",
+                    "description": "SLA and service metrics",
+                    "properties": {
+                      "slaResponseTime": { "type": "string" },
+                      "nextServiceDue": { "type": "string" },
+                      "nextServiceSub": { "type": "string" },
+                      "coverageUtilization": { "type": "number" }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false,
+                "$schema": "http://json-schema.org/draft-07/schema#"
+              },
+              "execution": { "taskSupport": "forbidden" },
+              "_meta": { "ui": { "resourceUri": "ui://automotive-dashboard/customer-dashboard.html" } }
+            }
+          ]
+        }
+      },
+      "run_for_functions": [
+        "render_service_dashboard",
+        "render_accounts_list",
+        "render_create_account_form",
+        "render_vehicle_diagnostic_dashboard",
+        "render_customer_map",
+        "render_customer_dashboard"
+      ]
+    }
+  ]
+}
